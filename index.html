@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMART-GS Portal | PT UTPE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #f1f5f9; }
+    .utpe-yellow { background: #FDB813; }
+    .utpe-dark { background: #1E293B; }
+    .tab-active { background: #1E293B; color: #FDB813; font-weight: 700; }
+    .tab-inactive { background: #ffffff; color: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- LOGIN -->
+  <div id="loginSection" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+      <div class="utpe-dark text-white p-6 text-center">
+        <div class="w-16 h-16 utpe-yellow text-slate-900 rounded-2xl mx-auto flex items-center justify-center text-3xl font-black shadow-lg mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+        <h1 class="text-2xl font-extrabold">SMART-GS</h1>
+        <p class="text-xs text-slate-300 mt-1">Integrated General Services Portal — PT UTPE</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <div id="loginAlert" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 p-3 rounded text-sm"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Username</label>
+          <input type="text" id="inputUser" required placeholder="Masukkan username..." class="w-full px-4 py-3 border rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">PIN Akses</label>
+          <input type="password" id="inputPin" inputmode="numeric" required placeholder="••••" class="w-full px-4 py-3 border rounded-xl text-sm tracking-widest">
+        </div>
+        <button type="submit" id="btnLogin" class="w-full utpe-yellow hover:bg-amber-500 text-slate-900 font-bold py-3.5 rounded-xl shadow-md">MASUK PORTAL <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP CONTAINER -->
+  <div id="appContainer" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto">
+    <header class="utpe-dark text-white p-4 shadow-md sticky top-0 z-30 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="btnBackHome" onclick="kembaliKeDashboard()" class="hidden bg-slate-700 text-amber-400 w-10 h-10 rounded-xl flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <div id="logoBadge" class="w-10 h-10 utpe-yellow text-slate-900 rounded-xl flex items-center justify-center font-black text-lg">GS</div>
+        <div>
+          <h2 class="font-bold text-base leading-tight" id="navUserName">User</h2>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="navUserRole" class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-900">ROLE</span>
+            <span id="navUserDivisi" class="text-[11px] text-slate-300">DIVISI</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="logout()" class="bg-slate-700 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-xs font-semibold"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+    </header>
+
+    <!-- DASHBOARD -->
+    <main id="dashboardView" class="p-4 flex-1 space-y-6">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500">Selamat Bertugas, CSGS Team</p>
+          <p class="text-sm font-bold text-slate-800 mt-0.5" id="liveDate"></p>
+        </div>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">● Online</span>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 px-1">Modul Operasional</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div id="menuTMS" onclick="bukaModulTMS()" class="hidden cursor-pointer bg-white p-5 rounded-2xl shadow-sm border hover:border-amber-400">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-car-side"></i></div>
+            <h4 class="font-bold text-slate-800">1. TMS Tracker</h4>
+            <p class="text-xs text-slate-500 mt-1">P2H Kendaraan, Trip & Lembur Driver, Biaya BBM/Tol & Legal STNK.</p>
+          </div>
+          <div id="menuScrubber" onclick="bukaModulScrubber()" class="hidden cursor-pointer bg-white p-5 rounded-2xl shadow-sm border hover:border-amber-400">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-broom"></i></div>
+            <h4 class="font-bold text-slate-800">2. Scrubber Kärcher</h4>
+            <p class="text-xs text-slate-500 mt-1">Work Instruction, Troubleshooting & P2H BD 90/160 R Classic (UCKR).</p>
+          </div>
+          <div id="menuFacility" onclick="bukaModulFacility()" class="hidden cursor-pointer bg-white p-5 rounded-2xl shadow-sm border hover:border-amber-400">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-clipboard-check"></i></div>
+            <h4 class="font-bold text-slate-800">3. Daily Activity & SLA</h4>
+            <p class="text-xs text-slate-500 mt-1">Laporan Harian & SLA Cleaning Service, OB, Gardener, Pest Control & Gondola.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminSection" class="hidden space-y-3">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">Kontrol & Manajemen</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div onclick="bukaModulApproval()" class="cursor-pointer bg-slate-800 text-white p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-list-check"></i></div>
+            <div>
+              <h4 class="font-bold text-sm">Monitoring & Approval</h4>
+              <p class="text-xs text-slate-300 mt-0.5">Validasi SLA harian, lembur driver & tutup tiket kerusakan.</p>
+            </div>
+          </div>
+          <div id="superAdminCard" onclick="bukaModulExecutive()" class="hidden cursor-pointer bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-900 p-5 rounded-2xl shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-chart-pie"></i></div>
+            <div>
+              <h4 class="font-extrabold text-sm">Dashboard Executive Analytics</h4>
+              <p class="text-xs text-slate-800 font-medium mt-0.5">Rekap P2H, lembur driver, biaya BBM, grafik per modul & export CSV.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW 1: TMS TRACKER -->
+    <section id="tmsModuleView" class="hidden p-4 flex-1 space-y-4">
+      <div class="bg-blue-900 text-white p-4 rounded-2xl flex items-center justify-between">
+        <div><h3 class="font-extrabold text-lg">TMS Tracker System</h3><p class="text-xs text-blue-200">P2H, Trip & Lembur, Biaya Ops & Legal</p></div>
+        <button onclick="muatDataArmada()" class="bg-blue-800 px-3 py-1.5 rounded-lg text-xs font-semibold">Sync</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1 bg-slate-200 p-1 rounded-xl text-center text-xs">
+        <button onclick="pilihTabTMS('tabP2H')" id="btn_tabP2H" class="tab-active py-2 rounded-lg">P2H Unit</button>
+        <button onclick="pilihTabTMS('tabTrip')" id="btn_tabTrip" class="tab-inactive py-2 rounded-lg">Trip & Lembur</button>
+        <button onclick="pilihTabTMS('tabBiaya')" id="btn_tabBiaya" class="tab-inactive py-2 rounded-lg">Biaya Ops</button>
+        <button onclick="pilihTabTMS('tabLegal')" id="btn_tabLegal" class="tab-inactive py-2 rounded-lg">Legal & Servis</button>
+      </div>
+
+      <!-- TAB P2H -->
+      <div id="tabP2H" class="bg-white p-5 rounded-2xl border space-y-3">
+        <h4 class="font-bold text-slate-800 border-b pb-2">Form P2H Kendaraan</h4>
+        <form id="formP2H" onsubmit="submitP2H(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="font-bold">Tanggal</label><input type="date" id="p2hTanggal" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+            <div><label class="font-bold">Shift</label><select id="p2hShift" class="w-full p-2.5 border rounded-xl mt-1 bg-white"><option>SHIFT 1 (Pagi)</option><option>SHIFT 2 (Siang/Sore)</option><option>NON-SHIFT</option></select></div>
+            <div><label class="font-bold">Unit</label><select id="p2hUnit" onchange="updateInfoUnit('p2h')" required class="w-full p-2.5 border rounded-xl mt-1 bg-white font-bold"></select></div>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border flex justify-between items-center">
+            <div><span class="text-slate-500 block">KM Terakhir:</span><b id="p2hKmRef" class="text-blue-700 text-sm">-</b></div>
+            <div class="w-44"><label class="font-bold">KM Sekarang *</label><input type="number" id="p2hKmAwal" required class="w-full p-2 border rounded-lg font-bold mt-1"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>1. Mesin, Oli & Radiator</span><select id="cekMesin" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>2. Rem, Ban & Kaki-kaki</span><select id="cekRem" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>3. Lampu, Wiper & Klakson</span><select id="cekLampu" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>4. Bodi 4 Sisi</span><select id="cekBodi" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>5. STNK, KIR, APAR & P3K</span><select id="cekSurat" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+          </div>
+          <textarea id="p2hCatatan" rows="2" placeholder="Catatan temuan..." class="w-full p-2.5 border rounded-xl"></textarea>
+          <input type="file" id="p2hFoto" accept="image/*" class="text-xs">
+          <button type="submit" id="btnSubmitP2H" class="w-full utpe-yellow font-bold py-3 rounded-xl text-sm">KIRIM LAPORAN P2H</button>
+        </form>
+      </div>
+
+      <!-- TAB TRIP -->
+      <div id="tabTrip" class="hidden bg-white p-5 rounded-2xl border space-y-3">
+        <h4 class="font-bold text-slate-800 border-b pb-2">Log Trip & Lembur Driver</h4>
+        <form id="formTrip" onsubmit="submitTrip(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="font-bold">Tanggal</label><input type="date" id="tripTanggal" onchange="hitungLemburOtomatis()" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+            <div><label class="font-bold">Jenis Hari</label><select id="tripJenisHari" onchange="hitungLemburOtomatis()" class="w-full p-2.5 border rounded-xl mt-1 bg-white"><option value="HARI KERJA">Hari Kerja (Sen-Jum)</option><option value="HARI LIBUR">Hari Libur / Akhir Pekan</option></select></div>
+            <div><label class="font-bold">Unit</label><select id="tripUnit" onchange="updateInfoUnit('trip')" required class="w-full p-2.5 border rounded-xl mt-1 bg-white font-bold"></select></div>
+          </div>
+          <div><label class="font-bold">Tujuan & Keperluan</label><input type="text" id="tripTujuan" required placeholder="Plant C -> Cakung" class="w-full p-2.5 border rounded-xl mt-1"></div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div><label class="font-bold">Jam Mulai</label><input type="time" id="tripJamMulai" value="07:30" onchange="hitungLemburOtomatis()" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+            <div><label class="font-bold">Jam Selesai</label><input type="time" id="tripJamSelesai" value="16:30" onchange="hitungLemburOtomatis()" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+            <div><label class="font-bold">KM Awal</label><input type="number" id="tripKmAwal" required class="w-full p-2.5 border rounded-xl mt-1 bg-slate-50"></div>
+            <div><label class="font-bold">KM Akhir</label><input type="number" id="tripKmAkhir" required class="w-full p-2.5 border rounded-xl mt-1 font-bold"></div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl grid grid-cols-3 text-center">
+            <div><span class="text-slate-500 block">Durasi</span><b id="lblTotalJam" class="text-sm">9.0 Jam</b></div>
+            <div><span class="text-slate-500 block">Lembur</span><b id="lblJamLembur" class="text-blue-700 text-sm">0.0 Jam</b></div>
+            <div><span class="text-slate-500 block">Uang Makan</span><b id="lblUangMakan" class="text-emerald-700 text-sm">Rp 0</b></div>
+          </div>
+          <button type="submit" id="btnSubmitTrip" class="w-full utpe-yellow font-bold py-3 rounded-xl text-sm">SIMPAN TRIP & LEMBUR</button>
+        </form>
+      </div>
+
+      <!-- TAB BIAYA -->
+      <div id="tabBiaya" class="hidden bg-white p-5 rounded-2xl border space-y-3">
+        <h4 class="font-bold text-slate-800 border-b pb-2">Input Biaya Operasional</h4>
+        <form id="formBiaya" onsubmit="submitBiaya(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="font-bold">Tanggal</label><input type="date" id="biayaTanggal" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+            <div><label class="font-bold">Unit</label><select id="biayaUnit" required class="w-full p-2.5 border rounded-xl mt-1 bg-white font-bold"></select></div>
+            <div><label class="font-bold">Kategori</label><select id="biayaKategori" onchange="toggleFormBBM()" class="w-full p-2.5 border rounded-xl mt-1 bg-white font-bold"><option value="BBM">BBM</option><option value="TOL">TOL</option><option value="PARKIR">PARKIR</option><option value="CUCI_STEAM">CUCI STEAM</option></select></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label class="font-bold">Nominal (Rp) *</label><input type="number" id="biayaNominal" required class="w-full p-2.5 border rounded-xl mt-1 font-bold"></div>
+            <div><label class="font-bold">Keterangan / SPBU</label><input type="text" id="biayaKet" class="w-full p-2.5 border rounded-xl mt-1"></div>
+          </div>
+          <div id="boxKhususBBM" class="grid grid-cols-2 gap-3 p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <div><label class="font-bold">Liter BBM</label><input type="number" step="0.01" id="biayaLiter" class="w-full p-2 border rounded-lg bg-white mt-1"></div>
+            <div><label class="font-bold">KM Saat Isi</label><input type="number" id="biayaKmIsi" class="w-full p-2 border rounded-lg bg-white mt-1"></div>
+          </div>
+          <input type="file" id="biayaFoto" accept="image/*">
+          <button type="submit" id="btnSubmitBiaya" class="w-full utpe-yellow font-bold py-3 rounded-xl text-sm">SIMPAN BIAYA</button>
+        </form>
+      </div>
+
+      <!-- TAB LEGAL -->
+      <div id="tabLegal" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border overflow-x-auto">
+          <h4 class="font-bold text-slate-800 mb-2 text-sm">Kontrol STNK, KIR, Asuransi & Servis</h4>
+          <table class="w-full text-left text-xs">
+            <thead><tr class="bg-slate-100 border-b"><th class="p-2">Unit</th><th class="p-2">KM</th><th class="p-2">STNK</th><th class="p-2">KIR</th><th class="p-2">Asuransi</th><th class="p-2">Next Servis</th></tr></thead>
+            <tbody id="tabelArmadaBody" class="divide-y"></tbody>
+          </table>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border">
+          <h4 class="font-bold text-slate-800 mb-2 text-sm">Catat Maintenance / Perbaikan</h4>
+          <form id="formMaintenance" onsubmit="submitMaintenance(event)" class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <input type="date" id="mntTanggal" required class="p-2 border rounded-xl">
+              <select id="mntUnit" required class="p-2 border rounded-xl bg-white font-bold"></select>
+              <select id="mntJenis" class="p-2 border rounded-xl bg-white"><option>SERVIS BERKALA</option><option>GANTI BAN / AKI</option><option>PERBAIKAN BODI</option><option>PERPANJANG STNK / KIR</option></select>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <input type="text" id="mntVendor" required placeholder="Nama Bengkel" class="p-2 border rounded-xl">
+              <input type="number" id="mntKm" required placeholder="KM Servis" class="p-2 border rounded-xl">
+              <input type="number" id="mntNextKm" placeholder="Next Servis KM" class="p-2 border rounded-xl">
+              <input type="number" id="mntBiaya" required placeholder="Biaya (Rp)" class="p-2 border rounded-xl font-bold">
+            </div>
+            <input type="text" id="mntKet" placeholder="Detail pekerjaan..." class="w-full p-2 border rounded-xl">
+            <button type="submit" id="btnSubmitMnt" class="w-full bg-slate-800 text-amber-400 font-bold py-3 rounded-xl">SIMPAN MAINTENANCE</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SCRUBBER KÄRCHER -->
+    <section id="scrubberModuleView" class="hidden p-4 flex-1 space-y-4">
+      <div class="bg-amber-500 text-slate-900 p-4 rounded-2xl flex items-center justify-between">
+        <div><h3 class="font-extrabold text-lg">Scrubber Kärcher BD 90/160 R</h3><p class="text-xs font-semibold">Area UCKR — P2H, WI & Troubleshooting</p></div>
+        <button onclick="muatInfoScrubber()" class="bg-slate-900 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-semibold">Sync HM</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl text-center text-xs">
+        <button onclick="pilihTabScrubber('tabScrP2H')" id="btn_tabScrP2H" class="tab-active py-2 rounded-lg">P2H Harian</button>
+        <button onclick="pilihTabScrubber('tabScrWI')" id="btn_tabScrWI" class="tab-inactive py-2 rounded-lg">Work Instruction</button>
+        <button onclick="pilihTabScrubber('tabScrTroubleshoot')" id="btn_tabScrTroubleshoot" class="tab-inactive py-2 rounded-lg">Troubleshooting</button>
+      </div>
+
+      <div id="tabScrP2H" class="bg-white p-5 rounded-2xl border space-y-3 text-xs">
+        <form id="formP2HScrubber" onsubmit="submitP2HScrubber(event)" class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <input type="date" id="scrTanggal" required class="p-2.5 border rounded-xl">
+            <select id="scrShift" class="p-2.5 border rounded-xl bg-white"><option>SHIFT 1 (Pagi)</option><option>SHIFT 2 (Siang/Sore)</option><option>SHIFT 3 (Malam)</option></select>
+            <input type="text" id="scrUnitArea" value="BD 90/160 R Classic - Area UCKR" readonly class="p-2.5 border rounded-xl bg-slate-100 font-bold">
+          </div>
+          <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 flex justify-between items-center">
+            <div><span class="block text-slate-600">HM Terakhir:</span><b id="scrHmRef" class="text-amber-800 text-sm">0 HM</b></div>
+            <div class="w-44"><label class="font-bold">HM Sekarang *</label><input type="number" step="0.1" id="scrHourMeter" required class="w-full p-2 border rounded-lg bg-white font-bold mt-1"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>1. Baterai & Charger</span><select id="scrCekBaterai" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>2. Disk Brush & Motor Sikat</span><select id="scrCekSikat" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>3. Squeegee & Karet Blade</span><select id="scrCekSqueegee" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>4. Tangki Air Bersih (160L)</span><select id="scrCekTangki" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>5. Tangki Kotor & Motor Vakum</span><select id="scrCekVakum" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+            <div class="flex justify-between items-center p-2.5 border rounded-xl"><span>6. Rem, Kemudi & Beacon</span><select id="scrCekRem" class="p-1.5 border rounded font-bold"><option value="BAIK">BAIK</option><option value="RUSAK">RUSAK</option></select></div>
+          </div>
+          <textarea id="scrCatatan" rows="2" placeholder="Catatan kondisi / level baterai (%)..." class="w-full p-2.5 border rounded-xl"></textarea>
+          <input type="file" id="scrFoto" accept="image/*">
+          <button type="submit" id="btnSubmitScrP2H" class="w-full utpe-yellow font-bold py-3 rounded-xl text-sm">KIRIM P2H SCRUBBER</button>
+        </form>
+      </div>
+
+      <div id="tabScrWI" class="hidden bg-white p-5 rounded-2xl border space-y-3 text-xs text-slate-700">
+        <h4 class="font-bold text-slate-800 border-b pb-2">SOP Pengoperasian Kärcher BD 90/160 R Classic (Area UCKR)</h4>
+        <div class="p-3 bg-blue-50 rounded-xl"><b>1. Pra-Operasi:</b> Wajib Safety Shoes & rompi, pastikan baterai &gt;30%, cabut charger, isi air bersih max 160L + chemical low-foam, bersihkan lantai dari serpihan logam tajam.</div>
+        <div class="p-3 bg-emerald-50 rounded-xl"><b>2. Operasi:</b> Duduk tegak di kursi (safety switch), kunci ON, nyalakan beacon, turunkan brush & squeegee. Kurangi kecepatan saat menikung tajam.</div>
+        <div class="p-3 bg-amber-50 rounded-xl"><b>3. Pasca-Operasi:</b> Angkat brush & squeegee, wajib kuras & bilas tangki air kotor setiap selesai shift, bersihkan karet squeegee & filter vakum, lalu hubungkan charger.</div>
+      </div>
+
+      <div id="tabScrTroubleshoot" class="hidden bg-white p-5 rounded-2xl border space-y-3 text-xs">
+        <h4 class="font-bold text-slate-800 border-b pb-2">Lapor Gangguan / Kerusakan Scrubber ke GA</h4>
+        <form id="formGangguanScrubber" onsubmit="submitGangguanScrubber(event)" class="space-y-2.5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <input type="date" id="tshTanggal" required class="p-2.5 border rounded-xl">
+            <input type="number" step="0.1" id="tshHourMeter" required placeholder="HM Saat Kejadian" class="p-2.5 border rounded-xl">
+            <select id="tshStatusUnit" class="p-2.5 border rounded-xl bg-white font-bold"><option>MASIH BISA OPERASI (TERBATAS)</option><option>BREAKDOWN / STOP OPERASI</option></select>
+          </div>
+          <textarea id="tshGejala" rows="2" required placeholder="Detail kerusakan / kode error..." class="w-full p-2.5 border rounded-xl"></textarea>
+          <input type="text" id="tshTindakan" placeholder="Tindakan awal yang sudah dilakukan..." class="w-full p-2.5 border rounded-xl">
+          <input type="file" id="tshFoto" accept="image/*">
+          <button type="submit" id="btnSubmitTsh" class="w-full bg-red-600 text-white font-bold py-3 rounded-xl text-sm">KIRIM TIKET GANGGUAN</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DAILY ACTIVITY & SLA -->
+    <section id="facilityModuleView" class="hidden p-4 flex-1 space-y-4">
+      <div class="bg-emerald-800 text-white p-4 rounded-2xl flex items-center justify-between">
+        <div><h3 class="font-extrabold text-lg">Daily Activity & SLA Control</h3><p class="text-xs text-emerald-100">CS, OB, Gardener, Pest Control & Gondola</p></div>
+        <button onclick="muatLogSLATerbaru()" class="bg-emerald-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-slate-200 p-1 rounded-xl text-center text-xs">
+        <button onclick="pilihTimFacility('CLEANING_SERVICE')" id="btn_tim_CLEANING_SERVICE" class="tab-active py-2 rounded-lg">Cleaning Service</button>
+        <button onclick="pilihTimFacility('OFFICE_BOY')" id="btn_tim_OFFICE_BOY" class="tab-inactive py-2 rounded-lg">Office Boy (OB)</button>
+        <button onclick="pilihTimFacility('GARDENER')" id="btn_tim_GARDENER" class="tab-inactive py-2 rounded-lg">Gardener</button>
+        <button onclick="pilihTimFacility('PEST_CONTROL')" id="btn_tim_PEST_CONTROL" class="tab-inactive py-2 rounded-lg">Pest Control</button>
+        <button onclick="pilihTimFacility('GONDOLA')" id="btn_tim_GONDOLA" class="tab-inactive py-2 rounded-lg">Gondola (GDR)</button>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h4 id="judulFormFacility" class="font-bold text-slate-800 text-sm">Laporan Harian & SLA</h4>
+          <span id="badgeSkorSLA" class="px-3 py-1 rounded-full font-extrabold bg-emerald-100 text-emerald-800">Skor SLA: 100%</span>
+        </div>
+        <form id="formFacilitySLA" onsubmit="submitFacilitySLA(event)" class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <input type="date" id="facTanggal" required class="p-2.5 border rounded-xl">
+            <select id="facShift" class="p-2.5 border rounded-xl bg-white"><option>SHIFT 1 (Pagi)</option><option>SHIFT 2 (Siang/Sore)</option><option>NON-SHIFT (07:30-16:30)</option></select>
+            <select id="facArea" class="p-2.5 border rounded-xl bg-white font-bold"></select>
+          </div>
+          <input type="text" id="facParamKhusus" placeholder="Detail chemical / peralatan / permit..." class="w-full p-2.5 border rounded-xl">
+          <div id="listChecklistSLA" class="space-y-2"></div>
+          <div class="grid grid-cols-2 gap-2 p-2.5 bg-slate-50 rounded-xl border">
+            <div><label class="font-bold block mb-1">Foto BEFORE</label><input type="file" id="facFotoBefore" accept="image/*"></div>
+            <div><label class="font-bold block mb-1">Foto AFTER</label><input type="file" id="facFotoAfter" accept="image/*"></div>
+          </div>
+          <textarea id="facCatatan" rows="2" placeholder="Catatan lapangan..." class="w-full p-2.5 border rounded-xl"></textarea>
+          <button type="submit" id="btnSubmitFacility" class="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">KIRIM LAPORAN SLA</button>
+        </form>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border overflow-x-auto">
+        <h4 class="font-bold text-slate-800 mb-2 text-xs">Riwayat Laporan SLA Terbaru</h4>
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl</th><th class="p-2">Tim</th><th class="p-2">Personil</th><th class="p-2">Area</th><th class="p-2">Skor</th><th class="p-2">Status</th></tr></thead>
+          <tbody id="tabelLogSLABody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: APPROVAL -->
+    <section id="approvalModuleView" class="hidden p-4 flex-1 space-y-4">
+      <div class="bg-slate-800 text-white p-4 rounded-2xl flex items-center justify-between">
+        <div><h3 class="font-extrabold text-lg">Monitoring & Approval</h3><p class="text-xs text-slate-300">Validasi SLA, Tiket Kerusakan & Lembur Driver</p></div>
+        <button onclick="muatDataApproval()" class="bg-slate-700 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+      </div>
+      <div class="grid grid-cols-3 gap-1 bg-slate-200 p-1 rounded-xl text-center text-xs">
+        <button onclick="pilihTabApproval('tabAppSLA')" id="btn_tabAppSLA" class="tab-active py-2 rounded-lg">Approval SLA</button>
+        <button onclick="pilihTabApproval('tabAppTiket')" id="btn_tabAppTiket" class="tab-inactive py-2 rounded-lg">Tiket Rusak (<span id="badgeCountTiket">0</span>)</button>
+        <button onclick="pilihTabApproval('tabAppTrip')" id="btn_tabAppTrip" class="tab-inactive py-2 rounded-lg">Lembur Driver</button>
+      </div>
+      <div id="tabAppSLA" class="bg-white p-4 rounded-2xl border overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl / Tim</th><th class="p-2">Personil & Area</th><th class="p-2">Skor</th><th class="p-2">Foto</th><th class="p-2">Aksi</th></tr></thead>
+          <tbody id="tbodyAppSLA" class="divide-y"></tbody>
+        </table>
+      </div>
+      <div id="tabAppTiket" class="hidden bg-white p-4 rounded-2xl border overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-slate-100 border-b"><th class="p-2">Kategori / Tgl</th><th class="p-2">Objek</th><th class="p-2">Detail</th><th class="p-2">Foto</th><th class="p-2">Aksi</th></tr></thead>
+          <tbody id="tbodyAppTiket" class="divide-y"></tbody>
+        </table>
+      </div>
+      <div id="tabAppTrip" class="hidden bg-white p-4 rounded-2xl border overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-slate-100 border-b"><th class="p-2">Tgl / Driver</th><th class="p-2">Unit & Tujuan</th><th class="p-2">Lembur</th><th class="p-2">U. Makan</th><th class="p-2">Aksi</th></tr></thead>
+          <tbody id="tbodyAppTrip" class="divide-y"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 5: EXECUTIVE ANALYTICS -->
+    <section id="executiveModuleView" class="hidden p-4 flex-1 space-y-4">
+      <div class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-900 p-4 rounded-2xl flex items-center justify-between">
+        <div><h3 class="font-extrabold text-lg">Dashboard Executive Analytics</h3><p class="text-xs font-semibold">Rekap P2H, Lembur Driver, Biaya BBM, Grafik & Export CSV</p></div>
+        <button onclick="muatDataExecutive()" class="bg-slate-900 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+      </div>
+
+      <!-- FILTER -->
+      <div class="bg-white p-4 rounded-2xl border space-y-2 text-xs">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <span class="font-extrabold uppercase text-slate-700">Filter Periode & Unit</span>
+          <div class="flex gap-1">
+            <button type="button" onclick="setFilterCepat('bulan_ini')" class="px-2.5 py-1 bg-slate-100 rounded-lg font-bold">Bulan Ini</button>
+            <button type="button" onclick="setFilterCepat('7_hari')" class="px-2.5 py-1 bg-slate-100 rounded-lg font-bold">7 Hari</button>
+            <button type="button" onclick="setFilterCepat('semua')" class="px-2.5 py-1 bg-slate-800 text-amber-400 rounded-lg font-bold">Semua</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <input type="date" id="fltStartDate" class="p-2 border rounded-xl">
+          <input type="date" id="fltEndDate" class="p-2 border rounded-xl">
+          <select id="fltUnit" class="p-2 border rounded-xl bg-white font-bold"><option value="ALL">Semua Unit</option></select>
+          <select id="fltTim" class="p-2 border rounded-xl bg-white font-bold"><option value="ALL">Semua Tim</option><option value="CLEANING_SERVICE">Cleaning Service</option><option value="OFFICE_BOY">Office Boy</option><option value="GARDENER">Gardener</option><option value="PEST_CONTROL">Pest Control</option><option value="GONDOLA">Gondola</option></select>
+          <button type="button" onclick="muatDataExecutive()" class="col-span-2 md:col-span-1 utpe-yellow font-extrabold py-2 rounded-xl">Terapkan Filter</button>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border-l-4 border-emerald-500">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">P2H Kendaraan</span>
+          <p id="kpiP2hTotal" class="text-base font-extrabold text-slate-800 mt-1">0 Log</p>
+          <span id="kpiP2hDetail" class="text-[10px] text-emerald-700 font-semibold">0 Layak | 0 Temuan</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Total Biaya BBM</span>
+          <p id="kpiBbm" class="text-base font-extrabold text-blue-700 mt-1">Rp 0</p>
+          <span id="kpiLiter" class="text-[10px] text-slate-400">0 L | 0 KM</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Tol, Parkir & Cuci</span>
+          <p id="kpiTolParkir" class="text-base font-extrabold text-slate-800 mt-1">Rp 0</p>
+          <span class="text-[10px] text-slate-400">Non-BBM</span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border">
+          <span class="text-[10px] font-bold text-slate-500 uppercase">Lembur & Servis</span>
+          <p id="kpiMntMakan" class="text-base font-extrabold text-amber-600 mt-1">Rp 0</p>
+          <span id="kpiJamLembur" class="text-[10px] text-slate-400">0 Jam Lembur</span>
+        </div>
+        <div class="col-span-2 md:col-span-1 bg-slate-900 text-white p-3.5 rounded-2xl">
+          <span class="text-[10px] font-bold text-amber-400 uppercase">Grand Total TCO</span>
+          <p id="kpiGrandTco" class="text-base font-extrabold mt-1">Rp 0</p>
+          <span class="text-[10px] text-slate-400">Sesuai Filter</span>
+        </div>
+      </div>
+
+      <!-- ALERT TEMUAN P2H -->
+      <div id="boxAlertTemuanP2H" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2 overflow-x-auto">
+        <div class="flex justify-between items-center">
+          <h4 class="font-extrabold text-red-800 text-xs">Alert Temuan P2H Kendaraan</h4>
+          <span id="badgeJumlahTemuanP2H" class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">0</span>
+        </div>
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-red-100 text-red-900"><th class="p-2">Tgl</th><th class="p-2">Unit</th><th class="p-2">Driver</th><th class="p-2">Temuan</th><th class="p-2">Status</th></tr></thead>
+          <tbody id="tbodyTemuanP2HExec" class="divide-y divide-red-200"></tbody>
+        </table>
+      </div>
+
+      <!-- GRAFIK -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl border"><h4 class="font-bold text-xs mb-2">1. Komposisi Biaya TCO</h4><div class="h-52"><canvas id="chartPieTco"></canvas></div></div>
+        <div class="bg-white p-4 rounded-2xl border"><h4 class="font-bold text-xs mb-2">2. Biaya Ops & BBM per Unit</h4><div class="h-52"><canvas id="chartBarUnit"></canvas></div></div>
+        <div class="bg-white p-4 rounded-2xl border"><h4 class="font-bold text-xs mb-2">3. Jam Lembur per Driver</h4><div class="h-52"><canvas id="chartBarLemburDriver"></canvas></div></div>
+        <div class="bg-white p-4 rounded-2xl border"><div class="flex justify-between mb-2"><h4 class="font-bold text-xs">4. Kesiapan Unit & Scrubber</h4><span id="badgeHmScrubber" class="text-[10px] font-bold bg-amber-100 px-2 rounded">HM: 0</span></div><div class="h-52"><canvas id="chartPieKesiapan"></canvas></div></div>
+        <div class="md:col-span-2 bg-white p-4 rounded-2xl border"><h4 class="font-bold text-xs mb-2">5. Rata-rata Skor SLA (%) per Tim CSGS</h4><div class="h-48"><canvas id="chartBarSla"></canvas></div></div>
+      </div>
+
+      <!-- TABEL REKAP DRIVER -->
+      <div class="bg-white p-4 rounded-2xl border overflow-x-auto">
+        <h4 class="font-bold text-xs mb-2">Rekap Otomatis Kinerja, Lembur & BBM per Driver</h4>
+        <table class="w-full text-left text-xs">
+          <thead><tr class="bg-slate-100 border-b"><th class="p-2">Driver</th><th class="p-2 text-center">Trip</th><th class="p-2 text-right">Jarak</th><th class="p-2 text-right">Lembur</th><th class="p-2 text-right">U. Makan</th><th class="p-2 text-right">BBM (L / Rp)</th></tr></thead>
+          <tbody id="tbodyRekapDriverExec" class="divide-y"></tbody>
+        </table>
+      </div>
+
+      <!-- EXPORT CSV -->
+      <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-3">
+        <div><h4 class="font-bold text-xs">Export Laporan CSV (Sesuai Filter)</h4></div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <button onclick="downloadCsvExport('biaya')" class="bg-blue-700 text-white font-bold py-2 px-3 rounded-xl">Biaya & BBM (.CSV)</button>
+          <button onclick="downloadCsvExport('trip')" class="bg-amber-600 text-white font-bold py-2 px-3 rounded-xl">Trip & Lembur (.CSV)</button>
+          <button onclick="downloadCsvExport('sla')" class="bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl">Daily SLA (.CSV)</button>
+        </div>
+      </div>
+
+      <!-- MASTER USER & ARMADA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="bg-white p-4 rounded-2xl border space-y-2">
+          <h4 class="font-bold">Tambah User Baru</h4>
+          <form id="formTambahUser" onsubmit="submitTambahUser(event)" class="space-y-2">
+            <input type="text" id="newUsrNama" required placeholder="Nama Lengkap" class="w-full p-2 border rounded-xl">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="newUsrUsername" required placeholder="Username" class="p-2 border rounded-xl">
+              <input type="text" id="newUsrPin" required placeholder="PIN" class="p-2 border rounded-xl">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="newUsrRole" class="p-2 border rounded-xl bg-white"><option value="USER">USER</option><option value="ADMIN">ADMIN</option><option value="SUPER_ADMIN">SUPER_ADMIN</option></select>
+              <select id="newUsrDivisi" class="p-2 border rounded-xl bg-white"><option value="TMS">TMS</option><option value="FACILITY">FACILITY</option><option value="ALL">ALL</option></select>
+            </div>
+            <button type="submit" class="w-full bg-slate-800 text-amber-400 font-bold py-2 rounded-xl">+ SIMPAN USER</button>
+          </form>
+          <div class="max-h-36 overflow-y-auto border rounded-xl">
+            <table class="w-full text-left text-[11px]"><thead class="bg-slate-100"><tr><th class="p-1.5">Nama</th><th class="p-1.5">User/PIN</th><th class="p-1.5">Role</th></tr></thead><tbody id="tbodyMasterUsers" class="divide-y"></tbody></table>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border space-y-2">
+          <h4 class="font-bold">Daftarkan Unit Armada Baru</h4>
+          <form id="formTambahArmada" onsubmit="submitTambahArmada(event)" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="newArmNopol" required placeholder="No. Polisi" class="p-2 border rounded-xl uppercase">
+              <input type="text" id="newArmMerk" required placeholder="Merk / Tipe" class="p-2 border rounded-xl">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" id="newArmKm" required placeholder="KM Awal" class="p-2 border rounded-xl">
+              <input type="number" id="newArmServis" required placeholder="Next Servis KM" class="p-2 border rounded-xl">
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="text-[10px]">STNK</label><input type="date" id="newArmStnk" required class="w-full p-1.5 border rounded-xl"></div>
+              <div><label class="text-[10px]">KIR</label><input type="date" id="newArmKir" required class="w-full p-1.5 border rounded-xl"></div>
+              <div><label class="text-[10px]">Asuransi</label><input type="date" id="newArmAsuransi" required class="w-full p-1.5 border rounded-xl"></div>
+            </div>
+            <button type="submit" class="w-full bg-blue-800 text-white font-bold py-2 rounded-xl">+ TAMBAH ARMADA</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL SUKSES -->
+    <div id="modalSukses" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center text-2xl"><i class="fa-solid fa-check"></i></div>
+        <h4 class="font-extrabold text-lg">Berhasil Disimpan!</h4>
+        <p id="modalPesan" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border text-left whitespace-pre-line"></p>
+        <div class="flex gap-2">
+          <button onclick="shareKeWA()" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Share WA Grup</button>
+          <button onclick="tutupModalSukses()" class="px-4 bg-slate-200 font-bold py-2.5 rounded-xl text-xs">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null, dataArmadaGlobal = [], teksWaTerakhir = "", cacheExportBiaya = [], cacheExportTrip = [], cacheExportSla = [], chartInstances = {}, hmScrubberTerakhir = 0, timFacilityAktif = "CLEANING_SERVICE";
+
+    document.getElementById('liveDate').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    function setDefaultTanggal() {
+      const t = new Date().toISOString().split('T')[0];
+      ['p2hTanggal', 'tripTanggal', 'biayaTanggal', 'mntTanggal', 'scrTanggal', 'tshTanggal', 'facTanggal'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = t; });
+    }
+
+    window.onload = function() {
+      setDefaultTanggal();
+      const s = sessionStorage.getItem('smartgs_user');
+      if (s) { currentUser = JSON.parse(s); tampilkanPortal(currentUser); }
+    };
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin'), alertBox = document.getElementById('loginAlert');
+      btn.disabled = true; btn.innerText = 'Memverifikasi...'; alertBox.classList.add('hidden');
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerHTML = 'MASUK PORTAL <i class="fa-solid fa-arrow-right ml-1"></i>';
+        if (res.status) { currentUser = res.user; sessionStorage.setItem('smartgs_user', JSON.stringify(currentUser)); tampilkanPortal(currentUser); }
+        else { alertBox.innerText = res.message; alertBox.classList.remove('hidden'); }
+      }).prosesLogin(document.getElementById('inputUser').value, document.getElementById('inputPin').value);
+    }
+
+    function tampilkanPortal(u) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      document.getElementById('navUserName').innerText = u.nama;
+      document.getElementById('navUserRole').innerText = u.role;
+      document.getElementById('navUserDivisi').innerText = "Divisi: " + u.divisi;
+      ['menuTMS', 'menuScrubber', 'menuFacility', 'adminSection', 'superAdminCard'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      if (u.role === 'SUPER_ADMIN' || u.role === 'ADMIN') {
+        ['menuTMS', 'menuScrubber', 'menuFacility', 'adminSection', 'superAdminCard'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      } else {
+        if (u.divisi === 'TMS' || u.divisi === 'ALL') document.getElementById('menuTMS').classList.remove('hidden');
+        if (u.divisi === 'FACILITY' || u.divisi === 'ALL') { document.getElementById('menuScrubber').classList.remove('hidden'); document.getElementById('menuFacility').classList.remove('hidden'); }
+      }
+    }
+
+    function logout() { sessionStorage.removeItem('smartgs_user'); location.reload(); }
+    function kembaliKeDashboard() {
+      ['tmsModuleView', 'scrubberModuleView', 'facilityModuleView', 'approvalModuleView', 'executiveModuleView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('dashboardView').classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.add('hidden');
+      document.getElementById('logoBadge').classList.remove('hidden');
+    }
+    function aktifkanSubView(id) {
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById('btnBackHome').classList.remove('hidden');
+      document.getElementById('logoBadge').classList.add('hidden');
+    }
+    function bacaFileBase64(el) {
+      return new Promise(r => { if (!el || !el.files || !el.files[0]) return r(""); const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(el.files[0]); });
+    }
+
+    // TMS
+    function bukaModulTMS() { aktifkanSubView('tmsModuleView'); muatDataArmada(); }
+    function pilihTabTMS(id) {
+      ['tabP2H', 'tabTrip', 'tabBiaya', 'tabLegal'].forEach(t => { document.getElementById(t).classList.add('hidden'); document.getElementById('btn_' + t).className = "tab-inactive py-2 rounded-lg"; });
+      document.getElementById(id).classList.remove('hidden'); document.getElementById('btn_' + id).className = "tab-active py-2 rounded-lg";
+    }
+    function muatDataArmada() {
+      google.script.run.withSuccessHandler(res => {
+        if (!res.status) return;
+        dataArmadaGlobal = res.data;
+        ['p2hUnit', 'tripUnit', 'biayaUnit', 'mntUnit'].forEach(id => document.getElementById(id).innerHTML = dataArmadaGlobal.map(u => `<option value="${u.noPol}">${u.noPol} - ${u.merk}</option>`).join(''));
+        updateInfoUnit('p2h'); updateInfoUnit('trip');
+        document.getElementById('tabelArmadaBody').innerHTML = dataArmadaGlobal.map(u => `<tr><td class="p-2 font-bold">${u.noPol}<br><span class="font-normal text-slate-400">${u.merk}</span></td><td class="p-2">${u.kmTerakhir.toLocaleString()}</td><td class="p-2">${u.expStnk}</td><td class="p-2">${u.expKir}</td><td class="p-2">${u.expAsuransi}</td><td class="p-2">${u.nextServisKm.toLocaleString()} KM</td></tr>`).join('');
+      }).getMasterArmada();
+    }
+    function updateInfoUnit(p) {
+      const u = dataArmadaGlobal.find(x => x.noPol === document.getElementById(p + 'Unit').value);
+      if (!u) return;
+      if (p === 'p2h') document.getElementById('p2hKmRef').innerText = u.kmTerakhir.toLocaleString() + " KM";
+      else document.getElementById('tripKmAwal').value = u.kmTerakhir;
+    }
+    async function submitP2H(e) {
+      e.preventDefault();
+      const kmAwal = Number(document.getElementById('p2hKmAwal').value), noPol = document.getElementById('p2hUnit').value;
+      const u = dataArmadaGlobal.find(x => x.noPol === noPol);
+      if (u && kmAwal < u.kmTerakhir) return alert("KM Sekarang lebih kecil dari KM terakhir (" + u.kmTerakhir + ")");
+      const btn = document.getElementById('btnSubmitP2H'); btn.disabled = true; btn.innerText = 'Mengirim...';
+      const payload = { tanggal: document.getElementById('p2hTanggal').value, shift: document.getElementById('p2hShift').value, driver: currentUser.nama, noPol: noPol, kmAwal: kmAwal, cekMesin: document.getElementById('cekMesin').value, cekRem: document.getElementById('cekRem').value, cekLampu: document.getElementById('cekLampu').value, cekBodi: document.getElementById('cekBodi').value, cekSurat: document.getElementById('cekSurat').value, catatan: document.getElementById('p2hCatatan').value, fotoBase64: await bacaFileBase64(document.getElementById('p2hFoto')) };
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = 'KIRIM LAPORAN P2H';
+        if (res.status) { tampilkanSukses(`*P2H ARMADA*\nUnit: ${payload.noPol}\nDriver: ${payload.driver}\nKM: ${payload.kmAwal}\nStatus: *${res.statusKeseluruhan}*`); document.getElementById('formP2H').reset(); setDefaultTanggal(); muatDataArmada(); }
+      }).simpanP2HUnit(payload);
+    }
+    function hitungLemburOtomatis() {
+      const [h1, m1] = document.getElementById('tripJamMulai').value.split(':').map(Number);
+      const [h2, m2] = document.getElementById('tripJamSelesai').value.split(':').map(Number);
+      let mnt = (h2 * 60 + m2) - (h1 * 60 + m1); if (mnt < 0) mnt += 1440;
+      const tot = Number((mnt / 60).toFixed(1));
+      const lbr = document.getElementById('tripJenisHari').value === 'HARI LIBUR' ? tot : (tot > 9 ? Number((tot - 9).toFixed(1)) : 0);
+      const mkn = lbr >= 3 ? 35000 : 0;
+      document.getElementById('lblTotalJam').innerText = tot + " Jam"; document.getElementById('lblJamLembur').innerText = lbr + " Jam"; document.getElementById('lblUangMakan').innerText = "Rp " + mkn.toLocaleString('id-ID');
+      return { totalJam: tot, jamLembur: lbr, uangMakan: mkn };
+    }
+    function submitTrip(e) {
+      e.preventDefault();
+      const km1 = Number(document.getElementById('tripKmAwal').value), km2 = Number(document.getElementById('tripKmAkhir').value);
+      if (km2 < km1) return alert("KM Akhir tidak boleh lebih kecil dari KM Awal!");
+      const c = hitungLemburOtomatis(), btn = document.getElementById('btnSubmitTrip'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const payload = { tanggal: document.getElementById('tripTanggal').value, jenisHari: document.getElementById('tripJenisHari').value, driver: currentUser.nama, noPol: document.getElementById('tripUnit').value, tujuan: document.getElementById('tripTujuan').value, jamMulai: document.getElementById('tripJamMulai').value, jamSelesai: document.getElementById('tripJamSelesai').value, kmAwal: km1, kmAkhir: km2, totalJam: c.totalJam, jamLembur: c.jamLembur, uangMakan: c.uangMakan };
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = 'SIMPAN TRIP & LEMBUR';
+        if (res.status) { tampilkanSukses(`*TRIP & LEMBUR DRIVER*\nDriver: ${payload.driver}\nUnit: ${payload.noPol}\nTujuan: ${payload.tujuan}\nLembur: *${payload.jamLembur} Jam*`); document.getElementById('formTrip').reset(); setDefaultTanggal(); muatDataArmada(); }
+      }).simpanTripLembur(payload);
+    }
+    function toggleFormBBM() { document.getElementById('boxKhususBBM').style.display = document.getElementById('biayaKategori').value === 'BBM' ? 'grid' : 'none'; }
+    async function submitBiaya(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitBiaya'); btn.disabled = true; btn.innerText = 'Menyimpan...';
+      const payload = { tanggal: document.getElementById('biayaTanggal').value, driver: currentUser.nama, noPol: document.getElementById('biayaUnit').value, kategori: document.getElementById('biayaKategori').value, nominal: Number(document.getElementById('biayaNominal').value), liter: Number(document.getElementById('biayaLiter').value || 0), kmIsi: Number(document.getElementById('biayaKmIsi').value || 0), keterangan: document.getElementById('biayaKet').value, fotoBase64: await bacaFileBase64(document.getElementById('biayaFoto')) };
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = 'SIMPAN BIAYA';
+        if (res.status) { tampilkanSukses(`*BIAYA OPS TMS*\nUnit: ${payload.noPol}\nKategori: ${payload.kategori}\nNominal: Rp ${payload.nominal.toLocaleString('id-ID')}`); document.getElementById('formBiaya').reset(); setDefaultTanggal(); muatDataArmada(); }
+      }).simpanBiayaOps(payload);
+    }
+    function submitMaintenance(e) {
+      e.preventDefault();
+      const payload = { tanggal: document.getElementById('mntTanggal').value, noPol: document.getElementById('mntUnit').value, jenisServis: document.getElementById('mntJenis').value, vendor: document.getElementById('mntVendor').value, kmServis: Number(document.getElementById('mntKm').value), nextKmServis: Number(document.getElementById('mntNextKm').value || 0), biaya: Number(document.getElementById('mntBiaya').value), keterangan: document.getElementById('mntKet').value, inputBy: currentUser.nama };
+      google.script.run.withSuccessHandler(res => { if (res.status) { alert("✅ Data Maintenance tersimpan!"); document.getElementById('formMaintenance').reset(); setDefaultTanggal(); muatDataArmada(); } }).simpanMaintenance(payload);
+    }
+
+    // SCRUBBER
+    function bukaModulScrubber() { aktifkanSubView('scrubberModuleView'); muatInfoScrubber(); }
+    function pilihTabScrubber(id) {
+      ['tabScrP2H', 'tabScrWI', 'tabScrTroubleshoot'].forEach(t => { document.getElementById(t).classList.add('hidden'); document.getElementById('btn_' + t).className = "tab-inactive py-2 rounded-lg"; });
+      document.getElementById(id).classList.remove('hidden'); document.getElementById('btn_' + id).className = "tab-active py-2 rounded-lg";
+    }
+    function muatInfoScrubber() {
+      google.script.run.withSuccessHandler(res => { if (res.status) { hmScrubberTerakhir = Number(res.hmTerakhir) || 0; document.getElementById('scrHmRef').innerText = hmScrubberTerakhir + " HM"; } }).getInfoScrubber();
+    }
+    async function submitP2HScrubber(e) {
+      e.preventDefault();
+      const hm = Number(document.getElementById('scrHourMeter').value);
+      if (hm < hmScrubberTerakhir) return alert("HM tidak boleh lebih kecil dari HM terakhir (" + hmScrubberTerakhir + ")");
+      const btn = document.getElementById('btnSubmitScrP2H'); btn.disabled = true; btn.innerText = 'Mengirim...';
+      const payload = { tanggal: document.getElementById('scrTanggal').value, shift: document.getElementById('scrShift').value, operator: currentUser.nama, unitArea: document.getElementById('scrUnitArea').value, hourMeter: hm, cekBaterai: document.getElementById('scrCekBaterai').value, cekSikat: document.getElementById('scrCekSikat').value, cekSqueegee: document.getElementById('scrCekSqueegee').value, cekTangki: document.getElementById('scrCekTangki').value, cekVakum: document.getElementById('scrCekVakum').value, cekRem: document.getElementById('scrCekRem').value, catatan: document.getElementById('scrCatatan').value, fotoBase64: await bacaFileBase64(document.getElementById('scrFoto')) };
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = 'KIRIM P2H SCRUBBER';
+        if (res.status) { tampilkanSukses(`*P2H SCRUBBER UCKR*\nOperator: ${payload.operator}\nHM: ${hm}\nStatus: *${res.statusMesin}*`); document.getElementById('formP2HScrubber').reset(); setDefaultTanggal(); muatInfoScrubber(); }
+      }).simpanP2HScrubber(payload);
+    }
+    async function submitGangguanScrubber(e) {
+      e.preventDefault();
+      const payload = { tanggal: document.getElementById('tshTanggal').value, operator: currentUser.nama, unitArea: document.getElementById('scrUnitArea').value, hourMeter: document.getElementById('tshHourMeter').value, statusUnit: document.getElementById('tshStatusUnit').value, gejala: document.getElementById('tshGejala').value, tindakanAwal: document.getElementById('tshTindakan').value, fotoBase64: await bacaFileBase64(document.getElementById('tshFoto')) };
+      google.script.run.withSuccessHandler(res => { if (res.status) { tampilkanSukses(`*TIKET GANGGUAN SCRUBBER*\nStatus: ${payload.statusUnit}\nGejala: ${payload.gejala}`); document.getElementById('formGangguanScrubber').reset(); setDefaultTanggal(); } }).simpanGangguanScrubber(payload);
+    }
+
+    // DAILY SLA
+    const KONFIG_TIM_SLA = {
+      CLEANING_SERVICE: { judul: "Cleaning Service", areas: ["Office Utama & Lobby", "Area Produksi Plant C", "Area UCKR & Warehouse", "Toilet, Pantry & Musholla", "Kantin & R. Meeting"], items: ["Sweeping & Mopping lantai", "Dusting kaca, partisi & meja", "Sanitasi toilet & refill sabun/tisu", "Pengosongan tempat sampah", "Pembersihan pantry & koridor"] },
+      OFFICE_BOY: { judul: "Office Boy (OB)", areas: ["Pantry Utama Office", "Ruang Meeting & Direksi", "Lobby & Resepsionis", "Area Kerja Staf Office", "Lintas Departemen"], items: ["Persiapan minuman & kebersihan pantry", "Setup & sanitasi ruang meeting", "Pelayanan jamuan tamu perusahaan", "Pencucian gelas & cek stok galon/kopi", "Distribusi dokumen/paket internal"] },
+      GARDENER: { judul: "Gardener (Pertamanan)", areas: ["Taman Depan Office", "Green Area & Trembesi Plant C", "Taman Tengah & Pedestrian", "Taman UCKR & Parkir", "Pot Tanaman Indoor"], items: ["Penyiraman tanaman & pohon pelindung", "Pemangkasan rumput & tanaman pagar", "Pembersihan daun kering & gulma", "Pemupukan & perawatan media tanam", "Pembersihan saluran air taman"] },
+      PEST_CONTROL: { judul: "Pest Control", areas: ["Perimeter & Drainase Plant C", "Kantin, Dapur & TPS", "Warehouse & Loading Dock", "Office & Ruang Arsip", "Area UCKR & Taman"], items: ["Cek umpan Rodent Bait Station (Tikus)", "Cek lem Insect Light Trap (Serangga)", "Spraying / Mist Blowing nyamuk & kecoa", "Monitoring titik rayap & hama gudang", "Update kartu kontrol & kebersihan"] },
+      GONDOLA: { judul: "Gondola (GDR)", areas: ["Fasad Kaca Office Utama", "Cladding Sisi Timur", "Cladding Sisi Barat", "Canopy Lobby & Skylight", "High-Rise Plant C"], items: ["Pre-use inspection wire rope, hoist & safety lock", "Pemasangan barikade area bawah", "Cek Full Body Harness & double lanyard", "Pembersihan kaca & ACP fasad", "Parkir gondola aman & matikan power"] }
+    };
+    function bukaModulFacility() { aktifkanSubView('facilityModuleView'); pilihTimFacility('CLEANING_SERVICE'); muatLogSLATerbaru(); }
+    function pilihTimFacility(tim) {
+      timFacilityAktif = tim;
+      ['CLEANING_SERVICE', 'OFFICE_BOY', 'GARDENER', 'PEST_CONTROL', 'GONDOLA'].forEach(t => document.getElementById('btn_tim_' + t).className = (t === tim) ? "tab-active py-2 rounded-lg" : "tab-inactive py-2 rounded-lg");
+      const cfg = KONFIG_TIM_SLA[tim];
+      document.getElementById('judulFormFacility').innerText = "Laporan Harian & SLA — " + cfg.judul;
+      document.getElementById('facArea').innerHTML = cfg.areas.map(a => `<option>${a}</option>`).join('');
+      document.getElementById('listChecklistSLA').innerHTML = cfg.items.map((it, i) => `<label class="flex items-center gap-2.5 p-2.5 border rounded-xl cursor-pointer"><input type="checkbox" class="chk-sla w-4 h-4 accent-emerald-600" checked onchange="hitungSkorSLA()"><span>${i + 1}. ${it}</span></label>`).join('');
+      hitungSkorSLA();
+    }
+    function hitungSkorSLA() {
+      const all = document.querySelectorAll('.chk-sla').length, chk = document.querySelectorAll('.chk-sla:checked').length;
+      document.getElementById('badgeSkorSLA').innerText = `Skor SLA: ${all ? Math.round((chk / all) * 100) : 0}% (${chk}/${all})`;
+    }
+    async function submitFacilitySLA(e) {
+      e.preventDefault();
+      const all = document.querySelectorAll('.chk-sla').length, chk = document.querySelectorAll('.chk-sla:checked').length;
+      if (!chk) return alert("Minimal centang 1 pekerjaan!");
+      const btn = document.getElementById('btnSubmitFacility'); btn.disabled = true; btn.innerText = 'Mengirim...';
+      const payload = { tanggal: document.getElementById('facTanggal').value, shift: document.getElementById('facShift').value, kategoriTim: timFacilityAktif, personil: currentUser.nama, areaKerja: document.getElementById('facArea').value, itemSelesai: chk, totalItem: all, parameterKhusus: document.getElementById('facParamKhusus').value, catatan: document.getElementById('facCatatan').value, fotoBeforeBase64: await bacaFileBase64(document.getElementById('facFotoBefore')), fotoAfterBase64: await bacaFileBase64(document.getElementById('facFotoAfter')) };
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; btn.innerText = 'KIRIM LAPORAN SLA';
+        if (res.status) { tampilkanSukses(`*DAILY SLA ${payload.kategoriTim}*\nPersonil: ${payload.personil}\nArea: ${payload.areaKerja}\nSkor: *${res.skorSla}%*`); document.getElementById('formFacilitySLA').reset(); setDefaultTanggal(); pilihTimFacility(timFacilityAktif); muatLogSLATerbaru(); }
+      }).simpanDailyActivitySLA(payload);
+    }
+    function muatLogSLATerbaru() {
+      google.script.run.withSuccessHandler(res => {
+        if (res.status) document.getElementById('tabelLogSLABody').innerHTML = res.logs.map(r => `<tr><td class="p-2">${r.tanggal}</td><td class="p-2 font-bold">${r.tim}</td><td class="p-2">${r.personil}</td><td class="p-2">${r.area}</td><td class="p-2 font-bold text-emerald-700">${r.skor}</td><td class="p-2">${r.statusSla}</td></tr>`).join('');
+      }).getRingkasanSLAToday();
+    }
+
+    // APPROVAL
+    function bukaModulApproval() { aktifkanSubView('approvalModuleView'); muatDataApproval(); }
+    function pilihTabApproval(id) {
+      ['tabAppSLA', 'tabAppTiket', 'tabAppTrip'].forEach(t => { document.getElementById(t).classList.add('hidden'); document.getElementById('btn_' + t).className = "tab-inactive py-2 rounded-lg"; });
+      document.getElementById(id).classList.remove('hidden'); document.getElementById('btn_' + id).className = "tab-active py-2 rounded-lg";
+    }
+    function muatDataApproval() {
+      google.script.run.withSuccessHandler(res => {
+        if (!res.status) return;
+        document.getElementById('tbodyAppSLA').innerHTML = res.slaList.map(r => `<tr><td class="p-2"><b>${r.tanggal}</b><br>${r.tim}</td><td class="p-2"><b>${r.personil}</b><br>${r.area}</td><td class="p-2 font-bold text-emerald-700">${r.skor}</td><td class="p-2">${r.fotoBefore !== "-" ? `<a href="${r.fotoBefore}" target="_blank" class="text-blue-600 underline">Before</a>` : "-"} | ${r.fotoAfter !== "-" ? `<a href="${r.fotoAfter}" target="_blank" class="text-blue-600 underline">After</a>` : "-"}</td><td class="p-2">${r.approval === "PENDING_REVIEW" ? `<button onclick="aksiApproveSLA('${r.idTrx}','APPROVED')" class="px-2 py-1 bg-emerald-600 text-white rounded font-bold text-[10px]">Approve</button>` : r.approval}</td></tr>`).join('');
+        document.getElementById('badgeCountTiket').innerText = res.tiketOpen.length;
+        document.getElementById('tbodyAppTiket').innerHTML = res.tiketOpen.map(t => `<tr><td class="p-2"><b>${t.kategori}</b><br>${t.tanggal}</td><td class="p-2 font-bold">${t.objek}</td><td class="p-2 text-red-700">${t.detail}</td><td class="p-2">${t.foto !== "-" ? `<a href="${t.foto}" target="_blank" class="text-blue-600 underline">Foto</a>` : "-"}</td><td class="p-2"><button onclick="aksiTutupTiket('${t.sumber}','${t.idTrx}')" class="px-2 py-1 bg-slate-800 text-amber-400 rounded font-bold text-[10px]">✓ Tutup</button></td></tr>`).join('');
+        document.getElementById('tbodyAppTrip').innerHTML = res.tripList.map(tr => `<tr><td class="p-2"><b>${tr.tanggal}</b><br>${tr.driver}</td><td class="p-2"><b>${tr.noPol}</b><br>${tr.tujuan}</td><td class="p-2 font-bold text-blue-700">${tr.jamLembur} Jam</td><td class="p-2">Rp ${tr.uangMakan.toLocaleString('id-ID')}</td><td class="p-2">${tr.approval === "PENDING" ? `<button onclick="aksiApproveTrip('${tr.idTrx}','APPROVED')" class="px-2 py-1 bg-emerald-600 text-white rounded font-bold text-[10px]">Approve</button>` : tr.approval}</td></tr>`).join('');
+      }).getAdminMonitoringData();
+    }
+    function aksiApproveSLA(id, st) { google.script.run.withSuccessHandler(() => muatDataApproval()).updateApprovalSLA(id, st, currentUser.nama); }
+    function aksiApproveTrip(id, st) { google.script.run.withSuccessHandler(() => muatDataApproval()).updateApprovalTrip(id, st, currentUser.nama); }
+    function aksiTutupTiket(s, id) { if (confirm("Tutup tiket kerusakan ini?")) google.script.run.withSuccessHandler(() => muatDataApproval()).tutupTiketKerusakan(s, id, currentUser.nama); }
+
+    // EXECUTIVE ANALYTICS
+    function bukaModulExecutive() { aktifkanSubView('executiveModuleView'); muatDataExecutive(); }
+    function setFilterCepat(mode) {
+      const now = new Date(), pad = n => String(n).padStart(2, '0'), today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      if (mode === 'bulan_ini') { document.getElementById('fltStartDate').value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`; document.getElementById('fltEndDate').value = today; }
+      else if (mode === '7_hari') { const p = new Date(now); p.setDate(now.getDate() - 6); document.getElementById('fltStartDate').value = `${p.getFullYear()}-${pad(p.getMonth() + 1)}-${pad(p.getDate())}`; document.getElementById('fltEndDate').value = today; }
+      else { document.getElementById('fltStartDate').value = ""; document.getElementById('fltEndDate').value = ""; document.getElementById('fltUnit').value = "ALL"; document.getElementById('fltTim').value = "ALL"; }
+      muatDataExecutive();
+    }
+    function renderChartAman(id, cfg) { if (chartInstances[id]) chartInstances[id].destroy(); chartInstances[id] = new Chart(document.getElementById(id).getContext('2d'), cfg); }
+    function muatDataExecutive() {
+      const filter = { startDate: document.getElementById('fltStartDate').value, endDate: document.getElementById('fltEndDate').value, unit: document.getElementById('fltUnit').value, tim: document.getElementById('fltTim').value };
+      google.script.run.withSuccessHandler(res => {
+        if (!res.status) return alert(res.message);
+        const selU = document.getElementById('fltUnit');
+        if (selU.options.length <= 1 && res.armadaList) res.armadaList.forEach(a => selU.add(new Option(`${a.noPol} (${a.merk})`, a.noPol)));
+        const t = res.tco, ks = res.kesiapanChart;
+        document.getElementById('kpiP2hTotal').innerText = `${(ks.unitLayak || 0) + (ks.unitPerbaikan || 0)} Log`;
+        document.getElementById('kpiP2hDetail').innerText = `✅ ${ks.unitLayak} Layak | ⚠️ ${ks.unitPerbaikan} Temuan`;
+        document.getElementById('kpiBbm').innerText = "Rp " + t.totalBbm.toLocaleString('id-ID');
+        document.getElementById('kpiLiter').innerText = `${t.totalLiter} L | ${t.totalKmArmada.toLocaleString('id-ID')} KM`;
+        document.getElementById('kpiTolParkir').innerText = "Rp " + t.totalTolParkir.toLocaleString('id-ID');
+        document.getElementById('kpiMntMakan').innerText = "Rp " + (t.totalMaintenance + t.totalUangMakan).toLocaleString('id-ID');
+        document.getElementById('kpiJamLembur').innerText = `${t.totalJamLembur} Jam Lembur`;
+        document.getElementById('kpiGrandTco').innerText = "Rp " + t.grandTotalTco.toLocaleString('id-ID');
+
+        cacheExportBiaya = res.exportBiaya; cacheExportTrip = res.exportTrip || []; cacheExportSla = res.exportSla;
+
+        const boxT = document.getElementById('boxAlertTemuanP2H');
+        if (res.temuanP2HList && res.temuanP2HList.length > 0) {
+          boxT.classList.remove('hidden');
+          document.getElementById('badgeJumlahTemuanP2H').innerText = res.temuanP2HList.length + " Temuan";
+          document.getElementById('tbodyTemuanP2HExec').innerHTML = res.temuanP2HList.map(x => `<tr><td class="p-2">${x.tanggal}</td><td class="p-2 font-bold">${x.noPol}</td><td class="p-2">${x.driver}</td><td class="p-2">${x.catatan}</td><td class="p-2 font-bold">${x.statusTindakLanjut}</td></tr>`).join('');
+        } else boxT.classList.add('hidden');
+
+        renderChartAman('chartPieTco', { type: 'doughnut', data: { labels: t.grandTotalTco > 0 ? ['BBM', 'Tol/Parkir', 'Maintenance', 'U. Makan'] : ['Kosong'], datasets: [{ data: t.grandTotalTco > 0 ? [t.totalBbm, t.totalTolParkir, t.totalMaintenance, t.totalUangMakan] : [1], backgroundColor: ['#2563EB', '#1E293B', '#F59E0B', '#10B981'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+        renderChartAman('chartBarUnit', { type: 'bar', data: { labels: res.unitChart.length ? res.unitChart.map(u => u.noPol) : ['-'], datasets: [{ label: 'BBM (Rp)', data: res.unitChart.map(u => u.bbmRp || 0), backgroundColor: '#2563EB' }, { label: 'Total Ops (Rp)', data: res.unitChart.map(u => u.biaya), backgroundColor: '#FDB813' }] }, options: { responsive: true, maintainAspectRatio: false } });
+        const drv = res.driverSummary || [];
+        renderChartAman('chartBarLemburDriver', { type: 'bar', data: { labels: drv.length ? drv.map(d => d.driver) : ['-'], datasets: [{ label: 'Jam Lembur', data: drv.map(d => d.lembur), backgroundColor: '#F59E0B' }] }, options: { responsive: true, maintainAspectRatio: false } });
+        document.getElementById('badgeHmScrubber').innerText = `HM: ${ks.hmTerakhir}`;
+        renderChartAman('chartPieKesiapan', { type: 'pie', data: { labels: ['Armada Layak', 'Armada Perbaikan', 'Scrubber Siap', 'Scrubber Perbaikan'], datasets: [{ data: [ks.unitLayak, ks.unitPerbaikan, ks.scrSiap, ks.scrPerbaikan], backgroundColor: ['#10B981', '#EF4444', '#3B82F6', '#F97316'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+        renderChartAman('chartBarSla', { type: 'bar', data: { labels: res.slaSummary.length ? res.slaSummary.map(s => s.tim) : ['-'], datasets: [{ label: 'Skor SLA (%)', data: res.slaSummary.map(s => s.rataRata), backgroundColor: '#10B981' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } } });
+
+        document.getElementById('tbodyRekapDriverExec').innerHTML = drv.length ? drv.map(d => `<tr><td class="p-2 font-bold">${d.driver}</td><td class="p-2 text-center">${d.trip}x</td><td class="p-2 text-right">${d.km.toLocaleString()} KM</td><td class="p-2 text-right font-bold text-amber-600">${d.lembur} Jam</td><td class="p-2 text-right">Rp ${d.uangMakan.toLocaleString()}</td><td class="p-2 text-right text-blue-700 font-bold">${d.bbmLiter} L / Rp ${d.bbmRp.toLocaleString()}</td></tr>`).join('') : `<tr><td colspan="6" class="p-3 text-center text-slate-400">Belum ada data driver</td></tr>`;
+        document.getElementById('tbodyMasterUsers').innerHTML = res.usersList.map(u => `<tr><td class="p-1.5 font-bold">${u.nama}</td><td class="p-1.5">${u.username}/${u.pin}</td><td class="p-1.5">${u.role}</td></tr>`).join('');
+      }).getExecutiveAnalytics(filter);
+    }
+    function downloadCsvExport(j) {
+      const rows = j === 'biaya' ? cacheExportBiaya : (j === 'trip' ? cacheExportTrip : cacheExportSla);
+      if (!rows || rows.length <= 1) return alert("Data kosong.");
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = `SMART_GS_${j.toUpperCase()}.csv`; a.click();
+    }
+    function submitTambahUser(e) {
+      e.preventDefault();
+      google.script.run.withSuccessHandler(r => { if (r.status) { alert("✅ User tersimpan!"); document.getElementById('formTambahUser').reset(); muatDataExecutive(); } }).tambahMasterUser({ nama: document.getElementById('newUsrNama').value, username: document.getElementById('newUsrUsername').value, pin: document.getElementById('newUsrPin').value, role: document.getElementById('newUsrRole').value, divisi: document.getElementById('newUsrDivisi').value });
+    }
+    function submitTambahArmada(e) {
+      e.preventDefault();
+      google.script.run.withSuccessHandler(r => { if (r.status) { alert("✅ Armada tersimpan!"); document.getElementById('formTambahArmada').reset(); muatDataArmada(); } }).tambahMasterArmada({ noPol: document.getElementById('newArmNopol').value, merk: document.getElementById('newArmMerk').value, kmAwal: document.getElementById('newArmKm').value, nextServisKm: document.getElementById('newArmServis').value, expStnk: document.getElementById('newArmStnk').value, expKir: document.getElementById('newArmKir').value, expAsuransi: document.getElementById('newArmAsuransi').value });
+    }
+    function tampilkanSukses(t) { teksWaTerakhir = t; document.getElementById('modalPesan').innerText = t; document.getElementById('modalSukses').classList.remove('hidden'); }
+    function tutupModalSukses() { document.getElementById('modalSukses').classList.add('hidden'); }
+    function shareKeWA() { window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(teksWaTerakhir), '_blank'); }
+  </script>
+</body>
+</html>
