@@ -608,3 +608,7 @@ function tambahMasterArmada(p) {
     return { status: false, message: e.message };
   }
 }
+
+function include(filename) {
+  return HtmlService.createHtmlOutputFromFile(filename).getContent();
+}
