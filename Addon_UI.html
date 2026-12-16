@@ -1,0 +1,525 @@
+<!-- ==================== ADD-ON UI: SETTING, MASTER SLA & GATE SECURITY ==================== -->
+
+<!-- VIEW 6: GATE SECURITY / SATPAM -->
+<section id="securityModuleView" class="hidden p-4 flex-1 space-y-4">
+  <div class="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between border-b-4 border-amber-400">
+    <div>
+      <h3 class="font-extrabold text-lg flex items-center gap-2"><i class="fa-solid fa-shield-halved text-amber-400"></i> Gate Security Control</h3>
+      <p class="text-xs text-slate-300">Validasi Keluar-Masuk Kendaraan Operasional oleh Satpam</p>
+    </div>
+    <button onclick="muatDataSecurity()" class="bg-slate-700 text-amber-400 px-3 py-1.5 rounded-lg text-xs font-semibold">Refresh</button>
+  </div>
+
+  <!-- FORM KENDARAAN KELUAR (GATE OUT) -->
+  <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs">
+    <h4 class="font-bold text-slate-800 border-b pb-2 text-sm"><i class="fa-solid fa-right-from-bracket text-red-600 mr-1"></i> Catat Kendaraan Keluar (Gate Out)</h4>
+    <form id="formGateOut" onsubmit="submitGateOut(event)" class="space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="font-bold">Tanggal</label><input type="date" id="secTanggal" required class="w-full p-2.5 border rounded-xl mt-1"></div>
+        <div><label class="font-bold">Jam Berangkat *</label><input type="time" id="secJamOut" required class="w-full p-2.5 border rounded-xl mt-1 font-bold"></div>
+        <div>
+          <label class="font-bold">Pilih Unit / No. Plat *</label>
+          <select id="secUnitSelect" onchange="pilihUnitSecurity()" class="w-full p-2.5 border rounded-xl mt-1 bg-white font-bold"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div><label class="font-bold">No. Polisi *</label><input type="text" id="secNoPol" required placeholder="B 2516 FKK" class="w-full p-2.5 border rounded-xl mt-1 uppercase font-bold"></div>
+        <div><label class="font-bold">Jenis Kendaraan *</label><input type="text" id="secJenisKendaraan" required placeholder="Daihatsu Xenia / Avanza" class="w-full p-2.5 border rounded-xl mt-1"></div>
+        <div><label class="font-bold">KM Keluar *</label><input type="number" id="secKmOut" required placeholder="45120" class="w-full p-2.5 border rounded-xl mt-1 font-bold"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="font-bold">Nama Driver *</label><input type="text" id="secDriver" required placeholder="Nama driver yang bertugas" class="w-full p-2.5 border rounded-xl mt-1"></div>
+        <div><label class="font-bold">Nama Penumpang *</label><input type="text" id="secPenumpang" required placeholder="Nama karyawan / tamu / kosong jika sendiri" class="w-full p-2.5 border rounded-xl mt-1"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div><label class="font-bold">Tujuan *</label><input type="text" id="secTujuan" required placeholder="Contoh: Head Office Cakung / Vendor Cikarang" class="w-full p-2.5 border rounded-xl mt-1"></div>
+        <div><label class="font-bold">Keperluan *</label><input type="text" id="secKeperluan" required placeholder="Contoh: Antar Tamu / Meeting / Kirim Dokumen" class="w-full p-2.5 border rounded-xl mt-1"></div>
+      </div>
+
+      <button type="submit" id="btnSubmitGateOut" class="w-full utpe-yellow hover:bg-amber-500 text-slate-900 font-extrabold py-3 rounded-xl text-sm shadow">
+        <i class="fa-solid fa-check-circle mr-1"></i> VALIDASI KENDARAAN KELUAR
+      </button>
+    </form>
+  </div>
+
+  <!-- DAFTAR KENDARAAN DI LUAR & RIWAYAT HARI INI -->
+  <div class="bg-white p-4 rounded-2xl border space-y-2 overflow-x-auto">
+    <h4 class="font-bold text-slate-800 text-sm">Monitoring & Validasi Kepulangan Kendaraan</h4>
+    <table class="w-full text-left text-xs">
+      <thead>
+        <tr class="bg-slate-100 border-b">
+          <th class="p-2">Tgl & Jam</th>
+          <th class="p-2">Unit & Driver</th>
+          <th class="p-2">Penumpang & Tujuan</th>
+          <th class="p-2">KM (Out → In)</th>
+          <th class="p-2">Status & Validasi Masuk</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyGateSecurity" class="divide-y"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- MODAL VALIDASI MASUK (GATE IN) -->
+<div id="modalGateIn" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs">
+    <h4 class="font-extrabold text-base text-slate-800 border-b pb-2">Validasi Kepulangan Kendaraan</h4>
+    <p id="infoGateInUnit" class="font-bold text-blue-700"></p>
+    <input type="hidden" id="inIdGate">
+    <div>
+      <label class="font-bold">Jam Kepulangan *</label>
+      <input type="time" id="inJamPulang" required class="w-full p-2.5 border rounded-xl mt-1 font-bold">
+    </div>
+    <div>
+      <label class="font-bold">KM Masuk (Odometer Akhir) *</label>
+      <input type="number" id="inKmMasuk" required class="w-full p-2.5 border rounded-xl mt-1 font-bold">
+    </div>
+    <div class="flex gap-2 pt-2">
+      <button onclick="prosesGateIn()" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Simpan Masuk</button>
+      <button onclick="document.getElementById('modalGateIn').classList.add('hidden')" class="px-4 bg-slate-200 font-bold rounded-xl">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 7: PENGATURAN (TEMA WARNA, PIN & MASTER LOKASI/ACTIVITY) -->
+<section id="settingsModuleView" class="hidden p-4 flex-1 space-y-4">
+  <div class="bg-slate-800 text-white p-4 rounded-2xl flex items-center justify-between">
+    <div>
+      <h3 class="font-extrabold text-lg flex items-center gap-2"><i class="fa-solid fa-gear text-amber-400"></i> Pengaturan Sistem & Master SLA</h3>
+      <p class="text-xs text-slate-300">Tema Warna, Ganti/Reset PIN & Kelola Lokasi/Activity Dinamis</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+    <!-- 1. TEMA WARNA -->
+    <div class="bg-white p-5 rounded-2xl border space-y-3">
+      <h4 class="font-bold text-slate-800 border-b pb-2 text-sm"><i class="fa-solid fa-palette text-amber-500 mr-1"></i> Tema Warna Tampilan</h4>
+      <p class="text-slate-500">Pilih nuansa warna portal yang nyaman di mata Anda:</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="terapkanTema('utpe')" class="p-3 rounded-xl border-2 border-amber-400 bg-slate-900 text-amber-400 font-bold text-left">● UTPE Classic (Default)</button>
+        <button onclick="terapkanTema('blue')" class="p-3 rounded-xl border bg-blue-900 text-white font-bold text-left">● Corporate Blue</button>
+        <button onclick="terapkanTema('emerald')" class="p-3 rounded-xl border bg-emerald-900 text-emerald-300 font-bold text-left">● Eco Green Plant C</button>
+        <button onclick="terapkanTema('dark')" class="p-3 rounded-xl border bg-neutral-900 text-neutral-200 font-bold text-left">● Dark Mode Malam</button>
+      </div>
+    </div>
+
+    <!-- 2. GANTI PIN & ADMIN RESET PIN -->
+    <div class="bg-white p-5 rounded-2xl border space-y-3">
+      <h4 class="font-bold text-slate-800 border-b pb-2 text-sm"><i class="fa-solid fa-key text-blue-600 mr-1"></i> Keamanan & PIN Akses</h4>
+      <form onsubmit="submitGantiPin(event)" class="space-y-2">
+        <p class="font-bold text-slate-600">Ganti PIN Akun Saya:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="password" id="pinLamaInput" inputmode="numeric" required placeholder="PIN Lama" class="p-2 border rounded-xl">
+          <input type="password" id="pinBaruInput" inputmode="numeric" required placeholder="PIN Baru" class="p-2 border rounded-xl">
+        </div>
+        <button type="submit" class="w-full bg-blue-700 text-white font-bold py-2 rounded-xl">Update PIN Saya</button>
+      </form>
+
+      <div id="boxAdminResetPin" class="hidden pt-3 border-t space-y-2">
+        <p class="font-bold text-red-700">Admin Reset PIN User (Jika Lupa PIN):</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="resetTargetUser" placeholder="Username target" class="p-2 border rounded-xl">
+          <input type="text" id="resetPinBaru" placeholder="PIN Baru (cth: 1234)" class="p-2 border rounded-xl">
+        </div>
+        <button type="button" onclick="submitAdminResetPin()" class="w-full bg-red-600 text-white font-bold py-2 rounded-xl">Reset PIN User Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. KELOLA LOKASI & ACTIVITY DINAMIS (KHUSUS ADMIN / SUPER_ADMIN) -->
+  <div id="boxKelolaSlaDinamis" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+    <!-- KELOLA LOKASI -->
+    <div class="bg-white p-5 rounded-2xl border space-y-3">
+      <h4 class="font-bold text-slate-800 border-b pb-2 text-sm"><i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i> Kelola Lokasi / Area Kerja (Dinamis)</h4>
+      <form onsubmit="submitSimpanArea(event)" class="space-y-2">
+        <input type="hidden" id="editAreaId">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="inAreaTim" class="p-2 border rounded-xl bg-white font-bold">
+            <option value="ALL">Semua Tim</option>
+            <option value="CLEANING_SERVICE">Cleaning Service</option>
+            <option value="OFFICE_BOY">Office Boy</option>
+            <option value="GARDENER">Gardener</option>
+            <option value="PEST_CONTROL">Pest Control</option>
+            <option value="GONDOLA">Gondola</option>
+          </select>
+          <input type="text" id="inAreaNama" required placeholder="Nama Lokasi (cth: HO / Plant A)" class="col-span-2 p-2 border rounded-xl">
+        </div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-emerald-700 text-white font-bold py-2 rounded-xl">+ Simpan Lokasi</button>
+          <button type="button" onclick="resetFormArea()" class="px-3 bg-slate-200 rounded-xl font-bold">Batal</button>
+        </div>
+      </form>
+      <div class="max-h-48 overflow-y-auto border rounded-xl">
+        <table class="w-full text-left text-[11px]">
+          <thead class="bg-slate-100"><tr><th class="p-2">Tim</th><th class="p-2">Nama Lokasi</th><th class="p-2">Aksi</th></tr></thead>
+          <tbody id="tbodyMasterArea" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KELOLA ACTIVITY -->
+    <div class="bg-white p-5 rounded-2xl border space-y-3">
+      <h4 class="font-bold text-slate-800 border-b pb-2 text-sm"><i class="fa-solid fa-list-check text-amber-600 mr-1"></i> Kelola Item Activity Checklist (Dinamis)</h4>
+      <form onsubmit="submitSimpanActivity(event)" class="space-y-2">
+        <input type="hidden" id="editActId">
+        <select id="inActTim" class="w-full p-2 border rounded-xl bg-white font-bold">
+          <option value="CLEANING_SERVICE">Cleaning Service</option>
+          <option value="OFFICE_BOY">Office Boy (OB)</option>
+          <option value="GARDENER">Gardener</option>
+          <option value="PEST_CONTROL">Pest Control</option>
+          <option value="GONDOLA">Gondola (GDR)</option>
+        </select>
+        <input type="text" id="inActNama" required placeholder="Deskripsi item pekerjaan..." class="w-full p-2 border rounded-xl">
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 bg-slate-800 text-amber-400 font-bold py-2 rounded-xl">+ Simpan Activity</button>
+          <button type="button" onclick="resetFormAct()" class="px-3 bg-slate-200 rounded-xl font-bold">Batal</button>
+        </div>
+      </form>
+      <div class="max-h-48 overflow-y-auto border rounded-xl">
+        <table class="w-full text-left text-[11px]">
+          <thead class="bg-slate-100"><tr><th class="p-2">Tim</th><th class="p-2">Activity</th><th class="p-2">Aksi</th></tr></thead>
+          <tbody id="tbodyMasterAct" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ==================== INJEKSI MENU & OVERRIDE AMAN ====================
+  let masterAreaDinamis = [], masterActDinamis = [], armadaSecurityList = [];
+
+  // Simpan tampilan bersih awal sebelum auto-login berjalan
+  const _cleanInitialHTML = document.body.innerHTML;
+
+  function pasangElemenAddon() {
+    // 1. Tambahkan tombol Setting di Header (sebelah tombol Keluar)
+    const headerBtnArea = document.querySelector('header button[onclick="logout()"]');
+    if (headerBtnArea && !document.getElementById('btnOpenSettings')) {
+      const btnSet = document.createElement('button');
+      btnSet.id = 'btnOpenSettings';
+      btnSet.onclick = bukaModulSettings;
+      btnSet.className = 'bg-slate-700 hover:bg-amber-500 hover:text-slate-900 text-white px-3 py-2 rounded-lg text-xs font-semibold mr-1.5';
+      btnSet.innerHTML = '<i class="fa-solid fa-gear"></i> Setting';
+      headerBtnArea.parentNode.insertBefore(btnSet, headerBtnArea);
+    }
+
+    // 2. Tambahkan Kartu Modul 4: Gate Security di Dashboard Utama
+    const gridModul = document.querySelector('#dashboardView .grid');
+    if (gridModul && !document.getElementById('menuSecurity')) {
+      const cardSec = document.createElement('div');
+      cardSec.id = 'menuSecurity';
+      cardSec.onclick = bukaModulSecurity;
+      cardSec.className = 'hidden cursor-pointer bg-white p-5 rounded-2xl shadow-sm border hover:border-amber-400';
+      cardSec.innerHTML = `
+        <div class="w-12 h-12 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+        <h4 class="font-bold text-slate-800">4. Gate Security / Satpam</h4>
+        <p class="text-xs text-slate-500 mt-1">Validasi kendaraan operasional keluar & masuk (Driver, Penumpang, KM & Jam).</p>
+      `;
+      gridModul.appendChild(cardSec);
+    }
+
+    // Terapkan tema tersimpan
+    const savedTheme = localStorage.getItem('smartgs_theme');
+    if (savedTheme) terapkanTema(savedTheme);
+  }
+
+  window.addEventListener('DOMContentLoaded', pasangElemenAddon);
+
+  // Override tampilkanPortal agar mendukung role SECURITY & tombol Setting
+  const _origTampilkanPortal = tampilkanPortal;
+  tampilkanPortal = function(u) {
+    pasangElemenAddon();
+    _origTampilkanPortal(u);
+    const cardSec = document.getElementById('menuSecurity');
+    if (cardSec) {
+      if (u.role === 'SUPER_ADMIN' || u.role === 'ADMIN' || u.role === 'SECURITY' || u.divisi === 'SECURITY' || u.divisi === 'ALL') {
+        cardSec.classList.remove('hidden');
+      } else {
+        cardSec.classList.add('hidden');
+      }
+    }
+    const isAdmin = (u.role === 'SUPER_ADMIN' || u.role === 'ADMIN');
+    if (document.getElementById('boxAdminResetPin')) document.getElementById('boxAdminResetPin').classList.toggle('hidden', !isAdmin);
+    if (document.getElementById('boxKelolaSlaDinamis')) document.getElementById('boxKelolaSlaDinamis').classList.toggle('hidden', !isAdmin);
+  };
+
+  // Override kembaliKeDashboard agar menutup view baru juga
+  const _origKembali = kembaliKeDashboard;
+  kembaliKeDashboard = function() {
+    ['securityModuleView', 'settingsModuleView'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).classList.add('hidden');
+    });
+    _origKembali();
+  };
+
+  // Override pilihTimFacility agar memakai Lokasi & Activity Dinamis dari Google Sheets
+  const _origPilihTimFacility = pilihTimFacility;
+  pilihTimFacility = function(tim) {
+    _origPilihTimFacility(tim);
+    google.script.run.withSuccessHandler(res => {
+      if (!res.status) return;
+      masterAreaDinamis = res.areas;
+      masterActDinamis = res.activities;
+
+      const filteredAreas = res.areas.filter(a => a.status === 'AKTIF' && (a.tim === 'ALL' || a.tim === tim));
+      if (filteredAreas.length > 0) {
+        document.getElementById('facArea').innerHTML = filteredAreas.map(a => `<option value="${a.nama}">${a.nama}</option>`).join('');
+      }
+
+      const filteredActs = res.activities.filter(ac => ac.status === 'AKTIF' && ac.tim === tim);
+      if (filteredActs.length > 0) {
+        document.getElementById('listChecklistSLA').innerHTML = filteredActs.map((it, i) => `
+          <label class="flex items-center gap-2.5 p-2.5 border rounded-xl cursor-pointer">
+            <input type="checkbox" class="chk-sla w-4 h-4 accent-emerald-600" checked onchange="hitungSkorSLA()">
+            <span>${i + 1}. ${it.nama}</span>
+          </label>
+        `).join('');
+        hitungSkorSLA();
+      }
+    }).getMasterSlaDinamis();
+  };
+
+  // ==================== LOGIKA SETTING & TEMA ====================
+  function bukaModulSettings() {
+    ['tmsModuleView', 'scrubberModuleView', 'facilityModuleView', 'approvalModuleView', 'executiveModuleView', 'securityModuleView'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).classList.add('hidden');
+    });
+    aktifkanSubView('settingsModuleView');
+    if (currentUser && (currentUser.role === 'SUPER_ADMIN' || currentUser.role === 'ADMIN')) {
+      muatMasterSlaAdmin();
+    }
+  }
+
+  function terapkanTema(tema) {
+    localStorage.setItem('smartgs_theme', tema);
+    const header = document.querySelector('header');
+    const body = document.body;
+    if (!header) return;
+    body.classList.remove('bg-slate-900');
+    header.style.backgroundColor = '';
+
+    if (tema === 'blue') header.style.backgroundColor = '#1e3a8a';
+    else if (tema === 'emerald') header.style.backgroundColor = '#064e3b';
+    else if (tema === 'dark') {
+      header.style.backgroundColor = '#09090b';
+      body.style.backgroundColor = '#18181b';
+    } else {
+      header.style.backgroundColor = '#1E293B';
+      body.style.backgroundColor = '#f1f5f9';
+    }
+  }
+
+  function submitGantiPin(e) {
+    e.preventDefault();
+    google.script.run.withSuccessHandler(res => {
+      alert(res.message);
+      if (res.status) { document.getElementById('pinLamaInput').value = ''; document.getElementById('pinBaruInput').value = ''; }
+    }).gantiPinSendiri(currentUser.username, document.getElementById('pinLamaInput').value, document.getElementById('pinBaruInput').value);
+  }
+
+  function submitAdminResetPin() {
+    const u = document.getElementById('resetTargetUser').value;
+    const p = document.getElementById('resetPinBaru').value;
+    if (!u || !p) return alert("Isi username target dan PIN baru!");
+    google.script.run.withSuccessHandler(res => {
+      alert(res.message);
+      if (res.status) { document.getElementById('resetTargetUser').value = ''; document.getElementById('resetPinBaru').value = ''; }
+    }).adminResetPinUser(u, p);
+  }
+
+  // ==================== LOGIKA KELOLA LOKASI & ACTIVITY ====================
+  function muatMasterSlaAdmin() {
+    google.script.run.withSuccessHandler(res => {
+      if (!res.status) return;
+      document.getElementById('tbodyMasterArea').innerHTML = res.areas.map(a => `
+        <tr>
+          <td class="p-2 font-bold">${a.tim}</td>
+          <td class="p-2">${a.nama} <span class="text-[10px] ${a.status === 'AKTIF' ? 'text-emerald-600' : 'text-red-500'}">(${a.status})</span></td>
+          <td class="p-2"><button onclick="editArea('${a.id}','${a.tim}','${a.nama}')" class="text-blue-600 underline font-bold">Edit</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tbodyMasterAct').innerHTML = res.activities.map(ac => `
+        <tr>
+          <td class="p-2 font-bold">${ac.tim}</td>
+          <td class="p-2">${ac.nama}</td>
+          <td class="p-2"><button onclick="editAct('${ac.id}','${ac.tim}','${ac.nama.replace(/'/g, "\\'")}')" class="text-blue-600 underline font-bold">Edit</button></td>
+        </tr>
+      `).join('');
+    }).getMasterSlaDinamis();
+  }
+
+  function editArea(id, tim, nama) {
+    document.getElementById('editAreaId').value = id;
+    document.getElementById('inAreaTim').value = tim;
+    document.getElementById('inAreaNama').value = nama;
+  }
+  function resetFormArea() { document.getElementById('editAreaId').value = ''; document.getElementById('inAreaNama').value = ''; }
+  function submitSimpanArea(e) {
+    e.preventDefault();
+    google.script.run.withSuccessHandler(res => {
+      if (res.status) { resetFormArea(); muatMasterSlaAdmin(); alert("✅ Lokasi berhasil disimpan!"); }
+    }).simpanAreaSla({ id: document.getElementById('editAreaId').value, tim: document.getElementById('inAreaTim').value, nama: document.getElementById('inAreaNama').value, status: 'AKTIF' });
+  }
+
+  function editAct(id, tim, nama) {
+    document.getElementById('editActId').value = id;
+    document.getElementById('inActTim').value = tim;
+    document.getElementById('inActNama').value = nama;
+  }
+  function resetFormAct() { document.getElementById('editActId').value = ''; document.getElementById('inActNama').value = ''; }
+  function submitSimpanActivity(e) {
+    e.preventDefault();
+    google.script.run.withSuccessHandler(res => {
+      if (res.status) { resetFormAct(); muatMasterSlaAdmin(); alert("✅ Item Activity berhasil disimpan!"); }
+    }).simpanActivitySla({ id: document.getElementById('editActId').value, tim: document.getElementById('inActTim').value, nama: document.getElementById('inActNama').value, status: 'AKTIF' });
+  }
+
+  // ==================== LOGIKA GATE SECURITY / SATPAM ====================
+  function bukaModulSecurity() {
+    aktifkanSubView('securityModuleView');
+    const now = new Date();
+    document.getElementById('secTanggal').value = now.toISOString().split('T')[0];
+    document.getElementById('secJamOut').value = now.toTimeString().slice(0, 5);
+    muatDataSecurity();
+  }
+
+  function muatDataSecurity() {
+    google.script.run.withSuccessHandler(res => {
+      if (!res.status) return;
+      armadaSecurityList = res.armada || [];
+      const sel = document.getElementById('secUnitSelect');
+      sel.innerHTML = `<option value="MANUAL">-- Input Manual / Kendaraan Tamu --</option>` + armadaSecurityList.map(a => `<option value="${a.noPol}">${a.noPol} - ${a.merk}</option>`).join('');
+
+      document.getElementById('tbodyGateSecurity').innerHTML = res.logs.map(r => {
+        const isOut = r.statusGate === 'DI LUAR';
+        const aksiBtn = isOut
+          ? `<button onclick="bukaModalGateIn('${r.idGate}', '${r.noPol} - ${r.driver}', ${r.kmKeluar})" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold text-[10px]">✓ Validasi Masuk</button>`
+          : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">SELESAI (${r.totalKm} KM)</span>`;
+        return `
+          <tr class="${isOut ? 'bg-amber-50' : ''}">
+            <td class="p-2"><b>${r.tanggal}</b><br>Out: ${r.jamBerangkat} | In: ${r.jamPulang}</td>
+            <td class="p-2"><b>${r.noPol}</b> (${r.jenisKendaraan})<br>Driver: ${r.driver}</td>
+            <td class="p-2">Pnp: <b>${r.penumpang}</b><br>Tujuan: ${r.tujuan} (${r.keperluan})</td>
+            <td class="p-2">${r.kmKeluar.toLocaleString()} → ${r.kmMasuk !== '-' ? Number(r.kmMasuk).toLocaleString() : '...'}</td>
+            <td class="p-2">${aksiBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }).getGateSecurityData();
+  }
+
+  function pilihUnitSecurity() {
+    const val = document.getElementById('secUnitSelect').value;
+    const u = armadaSecurityList.find(x => x.noPol === val);
+    if (u) {
+      document.getElementById('secNoPol').value = u.noPol;
+      document.getElementById('secJenisKendaraan').value = u.merk;
+      document.getElementById('secKmOut').value = u.kmTerakhir;
+    } else {
+      document.getElementById('secNoPol').value = '';
+      document.getElementById('secJenisKendaraan').value = '';
+      document.getElementById('secKmOut').value = '';
+    }
+  }
+
+  function submitGateOut(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmitGateOut');
+    btn.disabled = true; btn.innerText = 'Menyimpan...';
+    const p = {
+      tanggal: document.getElementById('secTanggal').value,
+      jamBerangkat: document.getElementById('secJamOut').value,
+      noPol: document.getElementById('secNoPol').value,
+      jenisKendaraan: document.getElementById('secJenisKendaraan').value,
+      kmKeluar: document.getElementById('secKmOut').value,
+      driver: document.getElementById('secDriver').value,
+      penumpang: document.getElementById('secPenumpang').value,
+      tujuan: document.getElementById('secTujuan').value,
+      keperluan: document.getElementById('secKeperluan').value,
+      satpamOut: currentUser.nama
+    };
+    google.script.run.withSuccessHandler(res => {
+      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> VALIDASI KENDARAAN KELUAR';
+      if (res.status) {
+        tampilkanSukses(`*GATE PASS KELUAR - SMART-GS*\nID: ${res.idGate}\nUnit: ${p.noPol} (${p.jenisKendaraan})\nDriver: ${p.driver}\nPenumpang: ${p.penumpang}\nTujuan: ${p.tujuan}\nJam Keluar: ${p.jamBerangkat} | KM: ${p.kmKeluar}`);
+        document.getElementById('formGateOut').reset();
+        bukaModulSecurity();
+      }
+    }).simpanGateKeluar(p);
+  }
+
+  function bukaModalGateIn(idGate, info, kmOut) {
+    document.getElementById('inIdGate').value = idGate;
+    document.getElementById('infoGateInUnit').innerText = `${info} (KM Keluar: ${kmOut})`;
+    document.getElementById('inJamPulang').value = new Date().toTimeString().slice(0, 5);
+    document.getElementById('inKmMasuk').value = kmOut;
+    document.getElementById('modalGateIn').classList.remove('hidden');
+  }
+
+  function prosesGateIn() {
+    const p = {
+      idGate: document.getElementById('inIdGate').value,
+      jamPulang: document.getElementById('inJamPulang').value,
+      kmMasuk: document.getElementById('inKmMasuk').value,
+      satpamIn: currentUser.nama
+    };
+    google.script.run.withSuccessHandler(res => {
+      if (res.status) {
+        document.getElementById('modalGateIn').classList.add('hidden');
+        alert("✅ Validasi Masuk Berhasil! Total Jarak: " + res.totalKm + " KM");
+        muatDataSecurity();
+      } else {
+        alert("⚠️ " + res.message);
+      }
+    }).simpanGateMasuk(p);
+  }
+
+ // ==================== PERBAIKAN LOGOUT ANTI-BLANK (VERSI BERSIH) ====================
+  function jalankanLogoutBersih(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    currentUser = null;
+    sessionStorage.removeItem('smartgs_user');
+
+    // 1. Pastikan seluruh elemen tambahan (Add-on) disembunyikan total
+    ['securityModuleView', 'modalGateIn', 'settingsModuleView'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+
+    // 2. Reset modul utama ke dashboard lalu sembunyikan portal utama
+    if (typeof kembaliKeDashboard === 'function') kembaliKeDashboard();
+    const hdr = document.querySelector('header');
+    if (hdr && hdr.parentElement && hdr.parentElement !== document.body) {
+      hdr.parentElement.classList.add('hidden');
+    } else if (hdr) {
+      hdr.classList.add('hidden');
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.classList.add('hidden');
+    }
+
+    // 3. Tampilkan HANYA kotak login asli (kecualikan elemen Add-on)
+    const addonIds = ['securityModuleView', 'modalGateIn', 'settingsModuleView'];
+    Array.from(document.body.children).forEach(el => {
+      if (el.tagName !== 'SCRIPT' && !addonIds.includes(el.id) && el !== hdr && !el.contains(hdr)) {
+        el.classList.remove('hidden');
+        el.querySelectorAll('input').forEach(inp => inp.value = '');
+      }
+    });
+  }
+
+  // Intercept klik tombol Keluar sebelum fungsi lama berjalan
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (btn && btn.textContent.trim().includes('Keluar')) {
+      jalankanLogoutBersih(e);
+    }
+  }, true);
+</script>
